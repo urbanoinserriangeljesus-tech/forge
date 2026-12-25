@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Esto hace que se vea bien en tu Android, no en una web de escritorio -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ORVION FORGE</title>
+  <!-- Enlazamos el color (Forja Nocturna) que crearemos en el siguiente paso -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+
+  <header class="topbar">
+  <span class="brand">ORVION <span class="brand-sub">FORGE</span></span>
+  <div class="topbar-actions">
+    <span class="lock-badge">🔒 Cifrado</span>
+    <button type="button" class="btn-menu" id="btn-menu" title="Menú de seguridad">⚙️</button>
+  </div>
+  <!-- Menú desplegable de seguridad -->
+  <div class="dropdown-menu" id="dropdown-menu">
+    <button type="button" class="dropdown-item" id="btn-export">📤 Exportar bóveda</button>
+    <button type="button" class="dropdown-item" id="btn-import">📥 Importar bóveda</button>
+    <div class="dropdown-divider"></div>
+    <button type="button" class="dropdown-item danger" id="btn-logout">🔐 Bloquear</button>
+  </div>
+</header>
+
+<!-- Modal de Importar (oculto por defecto) -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal">
+    <h2>Importar bóveda</h2>
+    <p class="hint">Selecciona tu archivo <strong>.orvion</strong>. Se restaurarán tus cuartos y notas. Tu PIN actual debe coincidir con el del archivo.</p>
+    <input type="file" id="file-import" accept=".orvion,.json,.txt" class="file-input" />
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" id="btn-cancel-import">Cancelar</button>
+      <button type="button" class="btn-primary" id="btn-confirm-import" disabled>Restaurar</button>
+    </div>
+    <p class="error" id="import-error"></p>
+  </div>
+</div>
+
+  <!-- ============================================================= -->
+  <!-- PANTALLA 1: CREAR PIN (la primera vez que abres FORGE)         -->
+  <!-- app.js decidirá si mostrar esta o la de desbloqueo.            -->
+  <!-- ============================================================= -->
+  <section id="screen-setup" class="screen">
+    <h1>Forja tu clave</h1>
+    <p class="hint">Crea un PIN de 4 a 6 dígitos. Es la única llave de tu bóveda. Sin Google, sin correos, sin nadie.</p>
+    <div class="pin-display" id="setup-dots"><!-- puntos aquí --></div>
+<div class="keypad" id="setup-keypad"><!-- teclas aquí --></div>
+<p class="error" id="setup-error"></p>
+<button type="button" class="btn-primary" id="btn-confirm-pin">Confirmar</button>
+  </section>
+
+  <!-- ============================================================= -->
+  <!-- PANTALLA 2: DESBLOQUEO (cada vez que entras)                   -->
+  <!-- Esta es la pantalla "icónica" que verás al abrir.              -->
+  <!-- ============================================================= -->
+  <section id="screen-lock" class="screen active">
+    <div class="logo-orb"></div>
+    <h1>Bienvenido, Ángel</h1>
+    <p class="hint">Introduce tu PIN para entrar a la forja.</p>
+    <div class="pin-display" id="lock-dots"><!-- puntos aquí --></div>
+    <div class="keypad" id="lock-keypad"><!-- teclas aquí --></div>
+    <p class="error" id="lock-error"></p>
+  </section>
+
+  <!-- ============================================================= -->
+<!-- PANTALLA 3: LISTA DE NOTAS (tu imperio de ideas)               -->
+<!-- ============================================================= -->
+<section id="screen-list" class="screen">
+  <!-- BARRA DE CUARTOS (nuevo) -->
+  <div class="rooms-bar">
+    <div class="rooms-list" id="rooms-list">
+      <!-- Los cuartos se pintan aquí dinámicamente -->
+    </div>
+    <button type="button" class="btn-icon" id="btn-new-room" title="Nuevo cuarto">+</button>
+  </div>
+  
+  <div class="toolbar">
+    <input type="text" id="search" class="search-input" placeholder="Buscar en la forja..." />
+    <button type="button" class="btn-primary" id="btn-new-note">+ Nueva</button>
+  </div>
+  
+  <!-- Aquí app.js va a pintar tus notas como tarjetas -->
+  <div id="notes-list" class="notes-grid"></div>
+  <p class="empty" id="empty-msg">La forja está vacía. Golpea el primer "+ Nueva".</p>
+</section>
+
+<!-- ============================================================= -->
+  <!-- PANTALLA 4: EDITOR (crear / editar una nota o contraseña)      -->
+  <!-- ============================================================= -->
+  <section id="screen-editor" class="screen">
+    <!-- Selector de tipo de nota -->
+    <div class="type-toggle">
+      <button type="button" class="type-btn active" id="btn-type-note">📝 Nota</button>
+      <button type="button" class="type-btn" id="btn-type-pass">🔑 Contraseña</button>
+    </div>
+
+    <input type="text" id="note-title" class="title-input" placeholder="Título de la idea" />
+
+    <!-- Campos de contraseña (ocultos por defecto) -->
+    <div class="password-fields" id="password-fields">
+      <input type="text" id="pass-site" class="body-input pass-input" placeholder="🌐 Sitio web (ej: google.com)" />
+      <input type="text" id="pass-user" class="body-input pass-input" placeholder="👤 Usuario / Email" />
+      <div class="pass-row">
+        <input type="password" id="pass-value" class="body-input pass-input" placeholder="🔑 Contraseña" />
+        <button type="button" class="btn-eye" id="btn-eye" title="Ver/Ocultar">👁️</button>
+      </div>
+      <button type="button" class="btn-copy" id="btn-copy">📋 Copiar contraseña</button>
+    </div>
+
+    <textarea id="note-body" class="body-input" placeholder="Escribe aquí... esto es tuyo y solo tuyo."></textarea>
+<div class="editor-actions">
+  <button type="button" class="btn-danger" id="btn-delete" style="display:none;">🗑️ Eliminar</button>
+  <button type="button" class="btn-ghost" id="btn-cancel">Cancelar</button>
+  <button type="button" class="btn-primary" id="btn-save">Guardar 🔒</button>
+</div>
+  </section>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(() => console.log('ORVION FORGE: Mayordomo activo 🛡️'))
+      .catch(err => console.error('Error al registrar SW:', err));
+  }
+</script>
+  
+  <!-- El cerebro llega en el siguiente paso. Por ahora está vacío. -->
+  <script src="app.js" defer></script>
+
+</body>
+</html>
