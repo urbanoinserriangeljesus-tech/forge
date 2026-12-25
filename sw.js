@@ -1,7 +1,7 @@
 /* ============================================================
    ORVION FORGE — Service Worker (El Mayordomo)
    ============================================================ */
-const CACHE_NAME = 'orvion-forge-v13';
+const CACHE_NAME = 'orvion-forge-v14';
 const ASSETS = [
   './',
   './index.html',
